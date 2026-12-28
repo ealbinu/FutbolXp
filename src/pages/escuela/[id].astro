@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { pesos, slug, CONTACTO, FUENTE } from '../../lib/escuelas';
+
+export async function getStaticPaths() {
+  return (await getCollection('escuelas')).map((e) => ({ params: { id: e.id }, props: { e } }));
+}
+
+const { e } = Astro.props;
+const d = e.data;
+const tel = d.telefono.replace(/\D/g, '');
+const mensaje = encodeURIComponent(`Hola, vi su escuela en FutbolExperto.com. ¿Tienen lugar para una clase de prueba?`);
+const correccion = encodeURIComponent(`Corregir datos: ${d.nombre}`);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'SportsActivityLocation',
+  name: d.nombre,
+  sport: 'Futbol',
+  telephone: d.telefono,
+  address: { '@type': 'PostalAddress', streetAddress: d.direccion, addressLocality: d.municipio, addressRegion: d.estado, addressCountry: 'MX' },
+};
+---
+
+<Layout
+  title={`${d.nombre}, ${d.municipio}: precios y horarios | FutbolExperto`}
+  description={`${d.nombre} en ${d.municipio}, ${d.estado}. Mensualidad ${pesos(d.mensualidad)}, inscripción ${pesos(d.inscripcion)}, edades ${d.edades}. Horario y teléfono.`}
+  schema={schema}
+>
+  <p><a href={`/escuelas-de-futbol/${slug(d.estado)}`}>← Escuelas en {d.estado}</a></p>
+  <h1>{d.nombre}</h1>
+  <p class="sub">{d.municipio}, {d.estado}</p>
+
+  <p style="display:flex;gap:.5rem;flex-wrap:wrap">
+    {d.whatsapp && <a class="boton" href={`https://wa.me/${d.whatsapp}?text=${mensaje}`}>Pedir clase de prueba por WhatsApp</a>}
+    <a class={d.whatsapp ? 'boton claro' : 'boton'} href={`tel:${tel}`}>Llamar: {d.telefono}</a>
+  </p>
+
+  <div class="tarjeta">
+    <dl>
+      <dt>Mensualidad</dt><dd>{pesos(d.mensualidad)}</dd>
+      <dt>Inscripción</dt><dd>{pesos(d.inscripcion)}</dd>
+      <dt>Uniforme</dt><dd>{d.uniforme ?? 'No lo dijeron'}</dd>
+      <dt>Edades</dt><dd>{d.edades}</dd>
+      <dt>Horario</dt><dd>{d.horario}</dd>
+      {d.futbol && <><dt>Cancha</dt><dd>{d.futbol}</dd></>}
+      <dt>Dirección</dt><dd>{d.direccion}</dd>
+    </dl>
+    {d.nota && <p>{d.nota}</p>}
+  </div>
+
+  <p class="aviso">
+    {d.verificado
+      ? `Datos confirmados con la escuela por FutbolExperto el ${d.verificado}.`
+      : <>Fuente: <a href={FUENTE.url} rel="nofollow">{FUENTE.nombre}</a>. {FUENTE.detalle}</>}
+  </p>
+  <p class="aviso">¿Eres de esta escuela? <a href={`mailto:${CONTACTO}?subject=${correccion}`}>Corrige tus datos o agrega tu WhatsApp</a>, gratis.</p>
+</Layout>

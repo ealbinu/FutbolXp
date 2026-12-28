@@ -1,0 +1,43 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { porEstado, pesos, FUENTE, MIN_INDEXABLE } from '../../lib/escuelas';
+
+export async function getStaticPaths() {
+  return (await porEstado()).map((e) => ({ params: { estado: e.slug }, props: e }));
+}
+
+const { estado, escuelas } = Astro.props;
+const n = escuelas.length;
+const url = (id: string) => new URL(`/escuela/${id}`, Astro.site).href;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: `Escuelas de futbol en ${estado}`,
+  itemListElement: escuelas.map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: url(e.id), name: e.data.nombre })),
+};
+---
+
+<Layout
+  title={`Escuelas de futbol en ${estado}: precios y horarios | FutbolExperto`}
+  description={`${n} ${n === 1 ? 'escuela' : 'escuelas'} de futbol para niños en ${estado}, ordenadas por mensualidad, con inscripción, uniforme, edades y horario.`}
+  noindex={n < MIN_INDEXABLE}
+  schema={schema}
+>
+  <p><a href="/">← Todos los estados</a></p>
+  <h1>Escuelas de futbol en {estado}</h1>
+  <p class="sub">{n} {n === 1 ? 'escuela' : 'escuelas'}, de la mensualidad más baja a la más alta.</p>
+
+  <div class="grid">
+    {escuelas.map(({ id, data: e }) => (
+      <a class="tarjeta" href={`/escuela/${id}`} style="color:inherit;text-decoration:none">
+        <strong style="color:var(--verde)">{e.nombre}</strong>
+        <p class="sub" style="margin:.25rem 0">{e.municipio} · {e.edades}</p>
+        <dl>
+          <dt>Mensualidad</dt><dd>{pesos(e.mensualidad)}</dd>
+          <dt>Inscripción</dt><dd>{pesos(e.inscripcion)}</dd>
+        </dl>
+      </a>
+    ))}
+  </div>
+  <p class="aviso">Fuente: <a href={FUENTE.url} rel="nofollow">{FUENTE.nombre}</a>. {FUENTE.detalle}</p>
+</Layout>
