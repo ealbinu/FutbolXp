@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import { pesos, slug, CONTACTO, FUENTE } from '../../lib/escuelas';
+import { pesos, slug, FUENTE } from '../../lib/escuelas';
 
 export async function getStaticPaths() {
   return (await getCollection('escuelas')).map((e) => ({ params: { id: e.id }, props: { e } }));
@@ -11,7 +11,6 @@ const { e } = Astro.props;
 const d = e.data;
 const tel = d.telefono.replace(/\D/g, '');
 const mensaje = encodeURIComponent(`Hola, vi su escuela en FutbolExperto.com. ¿Tienen lugar para una clase de prueba?`);
-const correccion = encodeURIComponent(`Corregir datos: ${d.nombre}`);
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'SportsActivityLocation',
@@ -54,5 +53,4 @@ const schema = {
       ? `Datos confirmados con la escuela por FutbolExperto el ${d.verificado}.`
       : <>Fuente: <a href={FUENTE.url} rel="nofollow">{FUENTE.nombre}</a>. {FUENTE.detalle}</>}
   </p>
-  <p class="aviso">¿Eres de esta escuela? <a href={`mailto:${CONTACTO}?subject=${correccion}`}>Corrige tus datos o agrega tu WhatsApp</a>, gratis.</p>
 </Layout>

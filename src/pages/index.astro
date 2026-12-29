@@ -1,10 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { porEstado, CONTACTO, FUENTE } from '../lib/escuelas';
+import { porEstado, FUENTE } from '../lib/escuelas';
 
 const estados = await porEstado();
 const total = estados.reduce((n, e) => n + e.escuelas.length, 0);
-const asunto = encodeURIComponent('Quiero aparecer en FutbolExperto');
 ---
 
 <Layout
@@ -25,9 +24,4 @@ const asunto = encodeURIComponent('Quiero aparecer en FutbolExperto');
   </div>
   <p class="aviso">Datos iniciales: <a href={FUENTE.url} rel="nofollow">{FUENTE.nombre}</a>. {FUENTE.detalle}</p>
 
-  <section id="escuelas" class="tarjeta" style="margin-top:2rem">
-    <h2 style="margin-top:0">¿Tienes una escuela de futbol?</h2>
-    <p>Aparecer es gratis. Mándanos tus precios, edades, horarios y WhatsApp, y las familias te escriben directo. Si ya apareces, corrige tus datos en el mismo correo.</p>
-    <a class="boton" href={`mailto:${CONTACTO}?subject=${asunto}`}>Quiero aparecer gratis</a>
-  </section>
 </Layout>

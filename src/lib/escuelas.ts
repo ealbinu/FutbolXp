@@ -2,7 +2,6 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Escuela = CollectionEntry<'escuelas'>;
 
-export const CONTACTO = 'hola@futbolexperto.com';
 export const FUENTE = {
   nombre: 'Profeco, Revista del Consumidor (junio 2026)',
   url: 'https://revistadelconsumidor.profeco.gob.mx/media/revistas/sumario/sumario_brujula_de_compra_2026_6_slPhHuE1.pdf',
