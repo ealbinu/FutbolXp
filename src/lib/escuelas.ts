@@ -28,3 +28,15 @@ export async function porEstado() {
     }))
     .sort((a, b) => a.estado.localeCompare(b.estado, 'es'));
 }
+
+// Generic scenes (generated with Codex, no logos). They illustrate, they are not photos of the listed schools.
+export const ESCENAS = [
+  { src: 'entrenadora', alt: 'Entrenadora hablando con niñas en la cancha' },
+  { src: 'portero', alt: 'Niño portero atajando un balón' },
+  { src: 'equipo', alt: 'Niños chocando las manos al terminar el entrenamiento' },
+  { src: 'pequenos', alt: 'Niños de 4 a 5 años jugando en una cancha techada' },
+  { src: 'familias', alt: 'Familias viendo el entrenamiento desde la banda' },
+  { src: 'balon', alt: 'Balón y conos sobre pasto sintético' },
+] as const;
+export const escenaDe = (key: string) =>
+  ESCENAS[[...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % ESCENAS.length];

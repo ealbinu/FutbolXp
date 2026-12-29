@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Cancha from '../../components/Cancha.astro';
-import { pesos, slug, FUENTE } from '../../lib/escuelas';
+import { pesos, slug, escenaDe, FUENTE } from '../../lib/escuelas';
 
 export async function getStaticPaths() {
   return (await getCollection('escuelas')).map((e) => ({ params: { id: e.id }, props: { e } }));
@@ -10,6 +10,7 @@ export async function getStaticPaths() {
 
 const { e } = Astro.props;
 const d = e.data;
+const foto = escenaDe(e.id);
 const tel = d.telefono.replace(/\D/g, '');
 const mensaje = encodeURIComponent('Hola, vi su escuela en FutbolExperto.com. ¿Tienen lugar para una clase de prueba?');
 const schema = {
@@ -48,6 +49,7 @@ const schema = {
       </a>
     </div>
 
+    <div class="cuerpo">
     <dl class="datos">
       <div><dt>Uniforme</dt><dd>{d.uniforme ?? 'No lo dijeron'}</dd></div>
       <div><dt>Horario</dt><dd>{d.horario}</dd></div>
@@ -56,6 +58,11 @@ const schema = {
       <div><dt>Dirección</dt><dd>{d.direccion}</dd></div>
       {d.nota && <div><dt>Ojo</dt><dd>{d.nota}</dd></div>}
     </dl>
+    <figure class="foto">
+      <img src={`/img/${foto.src}.webp`} srcset={`/img/${foto.src}-sm.webp 640w, /img/${foto.src}.webp 1600w`} sizes="(min-width: 900px) 380px, 100vw" alt={foto.alt} width="1600" height="1067" loading="lazy" />
+      <figcaption>Imagen ilustrativa, no es de esta escuela.</figcaption>
+    </figure>
+    </div>
 
     <p class="fuente">
       {d.verificado
@@ -74,6 +81,11 @@ const schema = {
   .marcador dd { margin: 0; font-size: clamp(2.6rem, 8vw, 3.6rem); line-height: 1; }
 
   .acciones { display: flex; gap: .75rem; flex-wrap: wrap; margin: -1.6rem 0 2rem; position: relative; }
+  .cuerpo { display: grid; gap: 2rem; align-items: start; }
+  @media (min-width: 900px) { .cuerpo { grid-template-columns: 1fr 380px; } }
+  .foto { margin: 0; }
+  .foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; }
+  figcaption { color: var(--tinta-2); font-size: .8rem; margin-top: .4rem; }
   .datos { margin: 0; max-width: 720px; }
   .datos div { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--linea); }
   .datos dt { font: 600 .95rem var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--tinta-2); padding-top: .1rem; }

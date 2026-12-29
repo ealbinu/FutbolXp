@@ -3,6 +3,13 @@ import Layout from '../layouts/Layout.astro';
 import Cancha from '../components/Cancha.astro';
 import { porEstado, pesos, FUENTE } from '../lib/escuelas';
 
+// Consejos de Profeco (Revista del Consumidor, junio 2026), con una escena para cada uno.
+const consejos = [
+  { img: 'entrenadora', alt: 'Entrenadora hablando con niñas en la cancha', titulo: 'Pide una clase de prueba', texto: 'Así ves cómo entrenan y cómo tratan a los niños antes de pagar.' },
+  { img: 'familias', alt: 'Familias viendo el entrenamiento desde la banda', titulo: 'Que te quede cerca', texto: 'Una escuela cerca de casa o del trabajo es la que de verdad vas a sostener.' },
+  { img: 'portero', alt: 'Niño portero atajando un balón', titulo: 'Pregunta por torneos y uniforme', texto: 'Cuánto cuestan los torneos, qué uniforme piden y dónde se compra.' },
+];
+
 const estados = await porEstado();
 const total = estados.reduce((n, e) => n + e.escuelas.length, 0);
 const cuotasDe = (lista: (typeof estados)[number]['escuelas']) =>
@@ -18,6 +25,7 @@ const rango = (c: number[]) =>
 >
   <Cancha>
     <div class="portada">
+      <div class="texto">
       <h1 class="display">¿Dónde inscribo a mi hijo a&nbsp;futbol?</h1>
       <p class="bajada">Compara mensualidad, inscripción, uniforme, edades y horario antes de llamar.</p>
       <form class="buscar" action="/" onsubmit="event.preventDefault(); if (this.estado.value) location.href = '/escuelas-de-futbol/' + this.estado.value + '/';">
@@ -35,6 +43,10 @@ const rango = (c: number[]) =>
         <div><dt>Estados</dt><dd class="num">{estados.length}</dd></div>
         <div><dt>Mensualidad</dt><dd class="num">{rango(todas)}</dd></div>
       </dl>
+      </div>
+      <figure class="foto">
+        <img src="/img/hero.webp" srcset="/img/hero-sm.webp 640w, /img/hero.webp 1600w" sizes="(min-width: 900px) 460px, 100vw" alt="Niños entrenando futbol entre conos en una cancha de pasto sintético al atardecer" width="1600" height="1067" fetchpriority="high" />
+      </figure>
     </div>
   </Cancha>
 
@@ -51,13 +63,32 @@ const rango = (c: number[]) =>
         </li>
       ))}
     </ul>
+    <h2 class="display seccion">Antes de inscribir</h2>
+    <ul class="consejos">
+      {consejos.map((c) => (
+        <li>
+          <img src={`/img/${c.img}-sm.webp`} alt={c.alt} width="640" height="427" loading="lazy" />
+          <h3>{c.titulo}</h3>
+          <p>{c.texto}</p>
+        </li>
+      ))}
+    </ul>
+
     <p class="fuente">Precios de la <a href={FUENTE.url} rel="nofollow">{FUENTE.nombre}</a>. {FUENTE.detalle}</p>
   </main>
 </Layout>
 
 <style>
-  .portada { padding: 2.5rem 0 3rem; max-width: 780px; }
-  h1 { font-size: clamp(2.8rem, 9vw, 5.6rem); margin: 0 0 1rem; }
+  .portada { padding: 2rem 0 3rem; display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 900px) { .portada { grid-template-columns: 1fr 460px; } }
+  .foto { margin: 0; }
+  .foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; box-shadow: 0 24px 50px -20px rgba(0,0,0,.6); }
+  @media (max-width: 899px) { .foto img { aspect-ratio: 3 / 2; } }
+  .consejos { list-style: none; padding: 0; margin: 0 0 2.5rem; display: grid; gap: 1.75rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .consejos img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; }
+  .consejos h3 { font: 800 1.5rem/1.05 var(--display); text-transform: uppercase; margin: .9rem 0 .35rem; }
+  .consejos p { margin: 0; color: var(--tinta-2); }
+  h1 { font-size: clamp(2.8rem, 8vw, 5.2rem); margin: 0 0 1rem; }
   .bajada { font-size: 1.2rem; max-width: 46ch; margin: 0 0 2rem; color: #e2efe6; }
   .buscar label { display: block; font: 600 1rem var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--silbato); margin-bottom: .4rem; }
   .fila { display: flex; gap: .6rem; flex-wrap: wrap; }
