@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Cancha from '../../components/Cancha.astro';
-import { porEstado, pesos, escenaDe, FUENTE, MIN_INDEXABLE } from '../../lib/escuelas';
+import { porEstado, pesos, escenaDe, FUENTE, MIN_INDEXABLE, PREGUNTA } from '../../lib/escuelas';
 
 export async function getStaticPaths() {
   return (await porEstado()).map((e) => ({ params: { estado: e.slug }, props: e }));
@@ -10,6 +10,7 @@ export async function getStaticPaths() {
 const { estado, escuelas } = Astro.props;
 const n = escuelas.length;
 const portada = escenaDe(estado);
+const soloProfeco = escuelas.every((e) => !e.data.fuente);
 const url = (id: string) => new URL(`/escuela/${id}/`, Astro.site).href;
 const schema = {
   '@context': 'https://schema.org',
@@ -46,19 +47,24 @@ const schema = {
           <a href={`/escuela/${id}/`}>
             <img class="mini" src={`/img/${escenaDe(id).src}-sm.webp`} alt="" width="640" height="427" loading="lazy" />
             <span class="cuota">
-              <span class="num">{pesos(e.mensualidad)}</span>
-              <small>al mes</small>
+              {e.mensualidad === null
+                ? <span class="sin">Mensualidad: {PREGUNTA.toLowerCase()}</span>
+                : e.mensualidad === 0
+                  ? <span class="num">Gratis</span>
+                  : <><span class="num">{pesos(e.mensualidad)}</span><small>al mes</small></>}
             </span>
             <span class="info">
               <strong>{e.nombre}</strong>
-              <span>{e.municipio} · {e.edades}</span>
-              <span>Inscripción {pesos(e.inscripcion).toLowerCase()} · {e.horario}</span>
+              <span>{e.municipio}{e.edades && ` · ${e.edades}`}</span>
+              <span>Inscripción: {pesos(e.inscripcion)}{e.horario && ` · ${e.horario}`}</span>
             </span>
           </a>
         </li>
       ))}
     </ol>
-    <p class="fuente">Precios de la <a href={FUENTE.url} rel="nofollow">{FUENTE.nombre}</a>. {FUENTE.detalle}</p>
+    <p class="fuente">{soloProfeco
+      ? <>Precios de la <a href={FUENTE.url} rel="nofollow">{FUENTE.nombre}</a>. {FUENTE.detalle}</>
+      : 'Cada ficha dice de dónde salen sus datos y cuándo. Confirma precio y horario antes de inscribir.'}</p>
   </main>
 </Layout>
 
@@ -80,6 +86,7 @@ const schema = {
   .mini { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
   .cuota { display: flex; flex-direction: column; }
   .cuota .num { font-size: 2.3rem; line-height: 1; color: var(--cancha); }
+  .sin { color: var(--tinta-2); font-size: .9rem; }
   .cuota small { color: var(--tinta-2); font: 600 .85rem var(--display); text-transform: uppercase; letter-spacing: .08em; }
   .info { display: flex; flex-direction: column; gap: .15rem; }
   .info strong { font-size: 1.15rem; }

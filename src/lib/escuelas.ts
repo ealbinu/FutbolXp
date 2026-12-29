@@ -14,8 +14,10 @@ export const MIN_INDEXABLE = 5;
 export const slug = (s: string) =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+export const PREGUNTA = 'Pregunta en la escuela';
+
 export const pesos = (n: number | null) =>
-  n === null ? 'No lo dijeron' : n === 0 ? 'Sin costo' : '$' + n.toLocaleString('es-MX', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  n === null ? PREGUNTA : n === 0 ? 'Sin costo' : '$' + n.toLocaleString('es-MX', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 
 export async function porEstado() {
   const escuelas = await getCollection('escuelas');
