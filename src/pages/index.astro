@@ -1,27 +1,84 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { porEstado, FUENTE } from '../lib/escuelas';
+import Cancha from '../components/Cancha.astro';
+import { porEstado, pesos, FUENTE } from '../lib/escuelas';
 
 const estados = await porEstado();
 const total = estados.reduce((n, e) => n + e.escuelas.length, 0);
+const cuotasDe = (lista: (typeof estados)[number]['escuelas']) =>
+  lista.map((x) => x.data.mensualidad).filter((n): n is number => n !== null);
+const todas = cuotasDe(estados.flatMap((e) => e.escuelas));
+const rango = (c: number[]) =>
+  !c.length ? '' : Math.min(...c) === Math.max(...c) ? pesos(c[0]) : `${pesos(Math.min(...c))}–${pesos(Math.max(...c)).slice(1)}`;
 ---
 
 <Layout
   title="Escuelas de futbol para niños en México: precios y horarios | FutbolExperto"
   description={`Compara ${total} escuelas de futbol infantil: inscripción, mensualidad, uniforme, edades y horarios por estado.`}
 >
-  <h1>Encuentra escuela de futbol para tus hijos</h1>
-  <p class="sub">Precios, edades y horarios para comparar antes de inscribir. {total} escuelas en {estados.length} estados.</p>
+  <Cancha>
+    <div class="portada">
+      <h1 class="display">¿Dónde inscribo a mi hijo a&nbsp;futbol?</h1>
+      <p class="bajada">Compara mensualidad, inscripción, uniforme, edades y horario antes de llamar.</p>
+      <form class="buscar" action="/" onsubmit="event.preventDefault(); if (this.estado.value) location.href = '/escuelas-de-futbol/' + this.estado.value + '/';">
+        <label for="estado">Tu estado</label>
+        <div class="fila">
+          <select id="estado" name="estado" required>
+            <option value="">Elige un estado</option>
+            {estados.map((e) => <option value={e.slug}>{e.estado} ({e.escuelas.length})</option>)}
+          </select>
+          <button class="boton" type="submit">Ver escuelas</button>
+        </div>
+      </form>
+      <dl class="marcador">
+        <div><dt>Escuelas</dt><dd class="num">{total}</dd></div>
+        <div><dt>Estados</dt><dd class="num">{estados.length}</dd></div>
+        <div><dt>Mensualidad</dt><dd class="num">{rango(todas)}</dd></div>
+      </dl>
+    </div>
+  </Cancha>
 
-  <h2>Elige tu estado</h2>
-  <div class="grid">
-    {estados.map((e) => (
-      <a class="tarjeta" href={`/escuelas-de-futbol/${e.slug}`}>
-        <strong>{e.estado}</strong><br />
-        <span class="sub">{e.escuelas.length} {e.escuelas.length === 1 ? 'escuela' : 'escuelas'}</span>
-      </a>
-    ))}
-  </div>
-  <p class="aviso">Datos iniciales: <a href={FUENTE.url} rel="nofollow">{FUENTE.nombre}</a>. {FUENTE.detalle}</p>
-
+  <main class="envoltura">
+    <h2 class="display seccion">Todos los estados</h2>
+    <ul class="estados">
+      {estados.map((e) => (
+        <li>
+          <a href={`/escuelas-de-futbol/${e.slug}/`}>
+            <span class="nombre">{e.estado}</span>
+            <span class="cuenta">{e.escuelas.length} {e.escuelas.length === 1 ? 'escuela' : 'escuelas'}</span>
+            <span class="precio num">{rango(cuotasDe(e.escuelas))}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="fuente">Precios de la <a href={FUENTE.url} rel="nofollow">{FUENTE.nombre}</a>. {FUENTE.detalle}</p>
+  </main>
 </Layout>
+
+<style>
+  .portada { padding: 2.5rem 0 3rem; max-width: 780px; }
+  h1 { font-size: clamp(2.8rem, 9vw, 5.6rem); margin: 0 0 1rem; }
+  .bajada { font-size: 1.2rem; max-width: 46ch; margin: 0 0 2rem; color: #e2efe6; }
+  .buscar label { display: block; font: 600 1rem var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--silbato); margin-bottom: .4rem; }
+  .fila { display: flex; gap: .6rem; flex-wrap: wrap; }
+  select {
+    flex: 1 1 260px; min-height: 3.2rem; padding: 0 1rem; border-radius: 10px; border: 0;
+    font: 600 1.05rem system-ui, sans-serif; color: var(--tinta); background: #fff;
+  }
+  .marcador { display: flex; gap: 2.5rem; flex-wrap: wrap; margin: 2.5rem 0 0; }
+  .marcador dt { font: 600 .9rem var(--display); text-transform: uppercase; letter-spacing: .08em; color: #b9d6c3; }
+  .marcador dd { margin: 0; font-size: 2.6rem; line-height: 1; }
+
+  .seccion { font-size: 2.2rem; margin: 3rem 0 1rem; }
+  .estados { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 2.5rem; }
+  .estados a {
+    display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'nombre precio' 'cuenta precio';
+    padding: .85rem 0; border-bottom: 1px solid var(--linea); text-decoration: none; color: var(--tinta);
+    transition: padding .25s cubic-bezier(.16,1,.3,1);
+  }
+  .estados a:hover { padding-left: .5rem; }
+  .estados a:hover .nombre { color: var(--cancha); }
+  .nombre { grid-area: nombre; font-weight: 700; }
+  .cuenta { grid-area: cuenta; color: var(--tinta-2); font-size: .9rem; }
+  .precio { grid-area: precio; align-self: center; font-size: 1.35rem; color: var(--cancha); }
+</style>

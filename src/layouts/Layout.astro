@@ -1,4 +1,7 @@
 ---
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-800.css';
+
 interface Props {
   title: string;
   description: string;
@@ -18,6 +21,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+    <meta name="theme-color" content="#0d5c34" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -26,7 +30,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
     <script is:inline>
-      // Google Tag Manager, loaded after the page is idle.
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
       (window.requestIdleCallback || setTimeout)(() => {
@@ -37,34 +40,78 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       });
     </script>
     <style is:global>
-      :root { --verde: #0b7a3e; --tinta: #111; --gris: #5b5b5b; --linea: #e3e3e3; --fondo: #f7f7f4; }
+      :root {
+        --cancha: #0d5c34;
+        --cancha-hondo: #08432a;
+        --cal: #f4f6f1;
+        --tinta: #132019;
+        --tinta-2: #4a5a51;
+        --linea: #d9dfd7;
+        --silbato: #ffc83d;
+        --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      }
       * { box-sizing: border-box; }
-      body { margin: 0; font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--tinta); background: var(--fondo); }
-      a { color: var(--verde); }
-      header, main, footer { max-width: 960px; margin: 0 auto; padding: 1rem; }
-      header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-      .logo { font-weight: 800; font-size: 1.15rem; color: var(--tinta); text-decoration: none; }
-      h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.15; margin: .5rem 0; }
-      h2 { margin-top: 2rem; }
-      .sub { color: var(--gris); }
-      .tarjeta { background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: 1rem; }
-      .grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-      .boton { display: inline-block; background: var(--verde); color: #fff; padding: .7rem 1.1rem; border-radius: 8px; text-decoration: none; font-weight: 700; }
-      .boton.claro { background: #fff; color: var(--verde); border: 1px solid var(--verde); }
-      .aviso { font-size: .875rem; color: var(--gris); }
-      dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 0; }
-      dt { color: var(--gris); }
-      dd { margin: 0; }
-      footer { color: var(--gris); font-size: .875rem; border-top: 1px solid var(--linea); margin-top: 3rem; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font: 17px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color: var(--tinta);
+        background: var(--cal);
+      }
+      ::selection { background: var(--silbato); color: var(--tinta); }
+      a { color: var(--cancha); text-underline-offset: 3px; }
+      :focus-visible { outline: 3px solid var(--silbato); outline-offset: 2px; border-radius: 4px; }
+      .envoltura { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; }
+      .display { font-family: var(--display); font-weight: 800; letter-spacing: -0.01em; line-height: .95; text-transform: uppercase; text-wrap: balance; }
+      .num { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+      /* La cancha: banda verde con líneas de cal, la estructura de cada encabezado. */
+      .cancha {
+        position: relative; overflow: hidden; color: #fff;
+        background: radial-gradient(120% 90% at 50% 0%, #137043 0%, var(--cancha) 55%, var(--cancha-hondo) 100%);
+      }
+      .cancha a { color: #fff; }
+      .cancha .lineas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .2; }
+      .cancha > .envoltura { position: relative; }
+
+      .barra { display: flex; align-items: center; justify-content: space-between; padding-block: 1rem; }
+      .marca { display: inline-flex; align-items: center; gap: .55rem; color: #fff; text-decoration: none; font-family: var(--display); font-weight: 800; font-size: 1.45rem; text-transform: uppercase; letter-spacing: .01em; }
+      .marca svg { width: 28px; height: 28px; }
+
+      .migas { font-size: .95rem; opacity: .9; margin: 0; }
+      .migas a { text-decoration: none; }
+      .migas a:hover { text-decoration: underline; }
+
+      footer { margin-top: 4rem; background: var(--tinta); color: #c9d3cc; font-size: .9rem; }
+      footer .envoltura { padding-block: 2rem; }
+      footer p { max-width: 70ch; margin: 0; }
+
+      .fuente { color: var(--tinta-2); font-size: .9rem; max-width: 70ch; }
+
+      .boton {
+        display: inline-flex; align-items: center; gap: .6rem; justify-content: center;
+        background: var(--silbato); color: var(--tinta); border: 0; border-radius: 10px;
+        padding: .9rem 1.3rem; font: 800 1.2rem/1 var(--display); text-transform: uppercase; letter-spacing: .02em;
+        text-decoration: none; cursor: pointer; box-shadow: 0 6px 18px -8px rgba(0,0,0,.45);
+        transition: transform .2s cubic-bezier(.16,1,.3,1), box-shadow .2s;
+      }
+      .boton:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -8px rgba(0,0,0,.5); }
+      .boton svg { width: 20px; height: 20px; }
     </style>
   </head>
   <body>
-    <header>
-      <a class="logo" href="/">⚽ FutbolExperto</a>
-    </header>
-    <main><slot /></main>
+    <!--
+      THESIS: la cancha municipal de noche. Banda verde con líneas de cal como encabezado y precios grandes como dorsales; no un directorio de tarjetas grises.
+      OWN-WORLD: verde cancha #0d5c34, cal #f4f6f1, amarillo silbato #ffc83d; Barlow Condensed en mayúsculas para cifras y títulos.
+      STORY: la familia ve en segundos cuánto cuesta cada escuela y llama.
+      FIRST VIEWPORT: pregunta grande sobre la cancha, selector de estado y rango de mensualidades.
+      FORM: elegida a mano; el sorteo de dirección no devolvió resultado.
+    -->
+    <slot />
     <footer>
-      <p>FutbolExperto es un directorio independiente. No tiene relación con los clubes, ligas ni marcas que aparecen en los nombres de las escuelas.</p>
+      <div class="envoltura">
+        <p>FutbolExperto es un directorio independiente. No tiene relación con los clubes, ligas ni marcas que aparecen en los nombres de las escuelas.</p>
+      </div>
     </footer>
   </body>
 </html>
