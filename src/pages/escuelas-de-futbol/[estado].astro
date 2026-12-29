@@ -55,6 +55,7 @@ const schema = {
             </span>
             <span class="info">
               <strong>{e.nombre}</strong>
+              {!e.verificado && <span><span class="pendiente">Por verificar</span></span>}
               <span>{e.municipio}{e.edades && ` · ${e.edades}`}</span>
               <span>Inscripción: {pesos(e.inscripcion)}{e.horario && ` · ${e.horario}`}</span>
             </span>
