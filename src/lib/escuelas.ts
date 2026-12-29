@@ -14,7 +14,7 @@ export const MIN_INDEXABLE = 5;
 export const slug = (s: string) =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export const PREGUNTA = 'Pregunta en la escuela';
+export const PREGUNTA = 'Por verificar';
 
 export const pesos = (n: number | null) =>
   n === null ? PREGUNTA : n === 0 ? 'Sin costo' : '$' + n.toLocaleString('es-MX', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });

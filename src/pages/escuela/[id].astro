@@ -37,7 +37,7 @@ const schema = {
       <p>{d.municipio}, {d.estado}{d.edades && ` · ${d.edades}`}</p>
       <dl class="marcador">
         {[["Mensualidad", d.mensualidad], ["Inscripción", d.inscripcion]].map(([t, v]) => (
-          <div><dt>{t}</dt>{v === null ? <dd class="falta">Por confirmar</dd> : <dd class="num">{v === 0 ? 'Gratis' : pesos(v as number)}</dd>}</div>
+          <div><dt>{t}</dt>{v === null ? <dd class="falta">Por verificar</dd> : <dd class="num">{v === 0 ? 'Gratis' : pesos(v as number)}</dd>}</div>
         ))}
       </dl>
     </div>

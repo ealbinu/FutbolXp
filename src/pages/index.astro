@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Cancha from '../components/Cancha.astro';
-import { porEstado, pesos, FUENTE } from '../lib/escuelas';
+import { porEstado, pesos, FUENTE, PREGUNTA } from '../lib/escuelas';
 
 // Consejos de Profeco (Revista del Consumidor, junio 2026), con una escena para cada uno.
 const consejos = [
@@ -16,7 +16,7 @@ const cuotasDe = (lista: (typeof estados)[number]['escuelas']) =>
   lista.map((x) => x.data.mensualidad).filter((n): n is number => n !== null);
 const todas = cuotasDe(estados.flatMap((e) => e.escuelas));
 const rango = (c: number[]) =>
-  !c.length ? '' : Math.min(...c) === Math.max(...c) ? pesos(c[0]) : `${pesos(Math.min(...c))}–${pesos(Math.max(...c)).slice(1)}`;
+  !c.length ? PREGUNTA : Math.min(...c) === Math.max(...c) ? pesos(c[0]) : `${pesos(Math.min(...c))}–${pesos(Math.max(...c)).slice(1)}`;
 ---
 
 <Layout
