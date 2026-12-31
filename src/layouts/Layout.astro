@@ -71,17 +71,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       ::selection { background: var(--silbato); color: var(--tinta); }
       a { color: var(--cancha); text-underline-offset: 3px; }
       :focus-visible { outline: 3px solid var(--silbato); outline-offset: 2px; border-radius: 4px; }
-      .envoltura { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; }
+      .envoltura { max-width: 1160px; margin: 0 auto; padding: 0 1.25rem; }
       .display { font-family: var(--display); font-weight: 800; letter-spacing: -0.01em; line-height: .95; text-transform: uppercase; text-wrap: balance; }
       .num { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums; }
 
       /* La cancha: banda verde con líneas de cal, la estructura de cada encabezado. */
       .cancha {
         position: relative; overflow: hidden; color: #fff;
-        background: radial-gradient(120% 90% at 50% 0%, #137043 0%, var(--cancha) 55%, var(--cancha-hondo) 100%);
+        background: var(--cancha-hondo);
       }
       .cancha a { color: #fff; }
-      .cancha .lineas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .2; }
+      .cancha .lineas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .085; }
       .cancha > .envoltura { position: relative; }
 
       .barra { display: flex; align-items: center; justify-content: space-between; padding-block: 1rem; }
@@ -109,6 +109,21 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       .boton svg { width: 20px; height: 20px; }
       .pendiente { display: inline-block; vertical-align: middle; background: var(--silbato); color: var(--tinta); font: 800 .8rem/1 var(--display); text-transform: uppercase; letter-spacing: .06em; padding: .3rem .5rem; border-radius: 6px; }
       .boton.claro { background: #fff; color: var(--cancha); box-shadow: inset 0 0 0 2px var(--cancha); }
+      .barra { border-bottom: 1px solid #ffffff40; }
+      .marca b, .marca svg { color: var(--silbato); font-weight: inherit; }
+      .barra nav { display: flex; gap: clamp(.85rem,3vw,2rem); font: 600 1.1rem var(--display); text-transform: uppercase; }
+      .barra nav a { text-decoration: none; padding-block: .75rem; }
+      .barra nav a:hover { color: var(--silbato); }
+      h1 { overflow-wrap: anywhere; }
+      main :focus-visible { outline-color: var(--cancha); }
+      @media(max-width: 400px) {
+        .marca { font-size: 1.15rem; gap: .25rem; }
+        .marca svg { width: 21px; }
+        .barra nav { font-size: .95rem; }
+      }
+      @media(prefers-reduced-motion: reduce) {
+        .boton, .boton:hover { transition: none; transform: none; }
+      }
     </style>
   </head>
   <body>

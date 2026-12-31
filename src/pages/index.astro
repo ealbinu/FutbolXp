@@ -15,6 +15,7 @@ const total = estados.reduce((n, e) => n + e.escuelas.length, 0);
 const cuotasDe = (lista: (typeof estados)[number]['escuelas']) =>
   lista.map((x) => x.data.mensualidad).filter((n): n is number => n !== null);
 const todas = cuotasDe(estados.flatMap((e) => e.escuelas));
+const maximo = Math.max(...estados.map(e => e.escuelas.length));
 const rango = (c: number[]) =>
   !c.length ? PREGUNTA : Math.min(...c) === Math.max(...c) ? pesos(c[0]) : `${pesos(Math.min(...c))}–${pesos(Math.max(...c)).slice(1)}`;
 ---
@@ -26,7 +27,7 @@ const rango = (c: number[]) =>
   <Cancha>
     <div class="portada">
       <div class="texto">
-      <h1 class="display">¿Dónde inscribo a mi hijo a&nbsp;futbol?</h1>
+      <h1 class="display">¿Dónde inscribo a mi hijo <em>a&nbsp;futbol?</em></h1>
       <p class="bajada">Compara mensualidad, inscripción, uniforme, edades y horario antes de llamar.</p>
       <form class="buscar" action="/" onsubmit="event.preventDefault(); if (this.estado.value) location.href = '/escuelas-de-futbol/' + this.estado.value + '/';">
         <label for="estado">Tu estado</label>
@@ -41,29 +42,36 @@ const rango = (c: number[]) =>
       <dl class="marcador">
         <div><dt>Escuelas</dt><dd class="num">{total}</dd></div>
         <div><dt>Estados</dt><dd class="num">{estados.length}</dd></div>
-        <div><dt>Mensualidad</dt><dd class="num">{rango(todas)}</dd></div>
+        <div><dt>Mensualidad en MXN</dt><dd class="num">{rango(todas)}</dd></div>
       </dl>
       </div>
       <figure class="foto">
-        <img src="/img/hero.webp" srcset="/img/hero-sm.webp 640w, /img/hero.webp 1600w" sizes="(min-width: 900px) 460px, 100vw" alt="Niños entrenando futbol entre conos en una cancha de pasto sintético al atardecer" width="1600" height="1067" fetchpriority="high" />
+        <img src="/img/hero.webp" srcset="/img/hero-sm.webp 640w, /img/hero.webp 1600w" sizes="(min-width: 900px) 540px, 100vw" alt="Niños entrenando futbol entre conos en una cancha de pasto sintético al atardecer" width="1600" height="1067" fetchpriority="high" />
       </figure>
     </div>
   </Cancha>
 
   <main class="envoltura">
-    <h2 class="display seccion">Todos los estados</h2>
+    <h2 class="display seccion" id="estados">Escuelas por estado</h2>
+    <p class="nota">De {total} escuelas, {todas.length} tienen mensualidad publicada. Los rangos incluyen solo esas cuotas.</p>
+    <div class="leyenda"><span>Con mensualidad</span><span>Por verificar</span></div>
     <ul class="estados">
-      {estados.map((e) => (
-        <li>
+      {estados.map((e) => {
+        const cuotas = cuotasDe(e.escuelas);
+        const n = e.escuelas.length;
+        return <li>
           <a href={`/escuelas-de-futbol/${e.slug}/`}>
             <span class="nombre">{e.estado}</span>
-            <span class="cuenta">{e.escuelas.length} {e.escuelas.length === 1 ? 'escuela' : 'escuelas'}</span>
-            <span class="precio num">{rango(cuotasDe(e.escuelas))}</span>
+            <span class="cuenta">{cuotas.length} de {n} con mensualidad</span>
+            <span class="grafica" aria-hidden="true" style={{width: 100*n/maximo + '%'}}>
+              <span style={{width: 100*cuotas.length/n + '%'}}></span>
+            </span>
+            <span class:list={['precio', cuotas.length ? 'num' : 'sin']}>{rango(cuotas)}</span>
           </a>
-        </li>
-      ))}
+        </li>;
+      })}
     </ul>
-    <h2 class="display seccion">Antes de inscribir</h2>
+    <h2 class="display seccion" id="consejos">Antes de inscribir</h2>
     <ul class="consejos">
       {consejos.map((c) => (
         <li>
@@ -74,21 +82,22 @@ const rango = (c: number[]) =>
       ))}
     </ul>
 
-    <p class="fuente">Precios de la <a href={FUENTE.url} rel="nofollow">{FUENTE.nombre}</a>. {FUENTE.detalle}</p>
+    <p class="fuente">Los precios provienen de las fuentes de cada ficha y de la <a href={FUENTE.url} rel="nofollow">{FUENTE.nombre}</a>. {FUENTE.detalle}</p>
   </main>
 </Layout>
 
 <style>
   .portada { padding: 2rem 0 3rem; display: grid; gap: 2.5rem; align-items: center; }
-  @media (min-width: 900px) { .portada { grid-template-columns: 1fr 460px; } }
-  .foto { margin: 0; }
-  .foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; box-shadow: 0 24px 50px -20px rgba(0,0,0,.6); }
-  @media (max-width: 899px) { .foto img { aspect-ratio: 3 / 2; } }
+  @media (min-width: 900px) { .portada { grid-template-columns: 1.08fr 1fr; } }
+  .foto { margin: 0; background: var(--silbato); clip-path: polygon(12% 0,100% 0,88% 100%,0 100%); }
+  .foto img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1.08; object-fit: cover; clip-path: polygon(14% 0,100% 0,88% 100%,2% 100%); }
+  @media (max-width: 899px) { .foto { margin: 0 -1.25rem -3rem; } .foto, .foto img { clip-path: none; } .foto img { aspect-ratio: 1.7; object-position: center top; } }
   .consejos { list-style: none; padding: 0; margin: 0 0 2.5rem; display: grid; gap: 1.75rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
   .consejos img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; }
   .consejos h3 { font: 800 1.5rem/1.05 var(--display); text-transform: uppercase; margin: .9rem 0 .35rem; }
   .consejos p { margin: 0; color: var(--tinta-2); }
-  h1 { font-size: clamp(2.8rem, 8vw, 5.2rem); margin: 0 0 1rem; }
+  h1 { font-size: clamp(2.65rem, 7.4vw, 5.65rem); margin: 0 0 1rem; }
+  em { color: var(--silbato); white-space: nowrap; }
   .bajada { font-size: 1.2rem; max-width: 46ch; margin: 0 0 2rem; color: #e2efe6; }
   .buscar label { display: block; font: 600 1rem var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--silbato); margin-bottom: .4rem; }
   .fila { display: flex; gap: .6rem; flex-wrap: wrap; }
@@ -96,20 +105,41 @@ const rango = (c: number[]) =>
     flex: 1 1 260px; min-height: 3.2rem; padding-left: 1rem; border-radius: 10px; border: 0;
     font: 600 1.05rem system-ui, sans-serif; color: var(--tinta);
   }
-  .marcador { display: flex; gap: 2.5rem; flex-wrap: wrap; margin: 2.5rem 0 0; }
+  .marcador { display: flex; gap: clamp(.85rem, 3vw, 2.5rem); flex-wrap: wrap; margin: 2rem 0 0; border-top: 1px solid #ffffff40; padding-top: 1rem; }
   .marcador dt { font: 600 .9rem var(--display); text-transform: uppercase; letter-spacing: .08em; color: #b9d6c3; }
-  .marcador dd { margin: 0; font-size: 2.6rem; line-height: 1; }
+  .marcador dd { margin: 0; font-size: clamp(1.65rem, 5vw, 2.6rem); line-height: 1; }
 
-  .seccion { font-size: 2.2rem; margin: 3rem 0 1rem; }
-  .estados { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 2.5rem; }
-  .estados a {
-    display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'nombre precio' 'cuenta precio';
-    padding: .85rem 0; border-bottom: 1px solid var(--linea); text-decoration: none; color: var(--tinta);
-    transition: padding .25s cubic-bezier(.16,1,.3,1);
+  @media(max-width: 480px) {
+    .fila > * { width: 100%; }
+    .marcador dt { font-size: .77rem; letter-spacing: .04em; }
+    .bajada { font-size: 1rem; margin-bottom: 1.25rem; }
+    .portada { gap: 1.5rem; padding-top: 1.5rem; }
+    h1 { font-size: 11.5vw; }
   }
-  .estados a:hover { padding-left: .5rem; }
-  .estados a:hover .nombre { color: var(--cancha); }
+  .seccion { font-size: clamp(2rem,5vw,3.8rem); margin: 3.5rem 0 1rem; scroll-margin: 2rem; }
+  .nota { color: var(--tinta-2); max-width: 65ch; }
+  .leyenda { display: flex; gap: 1.25rem; font-size: .88rem; margin-bottom: 1.25rem; }
+  .leyenda span::before { content: ""; display: inline-block; width: .85rem; height: .65rem; margin-right: .4rem; background: var(--cancha); }
+  .leyenda span:last-child::before, .grafica { background: #a8bbb0; }
+  .estados { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--tinta); }
+  .estados a {
+    display: grid; grid-template-columns: 14rem 1fr 13rem 9rem; grid-template-areas: "nombre grafica cuenta precio";
+    gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--linea);
+    text-decoration: none; color: var(--tinta);
+  }
+  .estados a:hover .nombre { color: var(--cancha); text-decoration: underline; }
   .nombre { grid-area: nombre; font-weight: 700; }
-  .cuenta { grid-area: cuenta; color: var(--tinta-2); font-size: .9rem; }
-  .precio { grid-area: precio; align-self: center; font-size: 1.35rem; color: var(--cancha); }
+  .cuenta { grid-area: cuenta; color: var(--tinta-2); font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .grafica { grid-area: grafica; height: .75rem; }
+  .grafica span { display: block; background: var(--cancha); height: 100%; }
+  .precio { grid-area: precio; text-align: right; font-size: 1.35rem; color: var(--cancha); }
+  .sin { font-size: .9rem; color: var(--tinta-2); }
+  @media(max-width: 890px) {
+    .estados a { grid-template-columns: 1fr auto; grid-template-areas: "nombre precio" "cuenta cuenta" "grafica grafica"; gap: .25rem .5rem; }
+    .grafica { margin-top: .3rem; height: .55rem; }
+  }
+  @media(prefers-reduced-motion: no-preference) and (min-width: 900px) {
+    .foto img { animation: entrada .65s cubic-bezier(.16,1,.3,1); }
+    @keyframes entrada { from { clip-path: polygon(21% 0,100% 0,88% 100%,9% 100%); } }
+  }
 </style>
