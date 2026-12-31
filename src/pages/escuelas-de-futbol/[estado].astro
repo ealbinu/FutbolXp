@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Cancha from '../../components/Cancha.astro';
-import { porEstado, pesos, escenaDe, FUENTE, MIN_INDEXABLE, PREGUNTA } from '../../lib/escuelas';
+import { porEstado, pesos, escenaDe, FUENTE, MIN_INDEXABLE, PREGUNTA, slug } from '../../lib/escuelas';
 
 export async function getStaticPaths() {
   return (await porEstado()).map((e) => ({ params: { estado: e.slug }, props: e }));
@@ -11,6 +11,9 @@ const { estado, escuelas } = Astro.props;
 const n = escuelas.length;
 const portada = escenaDe(estado);
 const soloProfeco = escuelas.every((e) => !e.data.fuente);
+const porMunicipio = new Map<string, number>();
+for (const { data } of escuelas) porMunicipio.set(data.municipio, (porMunicipio.get(data.municipio) ?? 0) + 1);
+const municipios = [...porMunicipio].sort(([a], [b]) => a.localeCompare(b, 'es'));
 const url = (id: string) => new URL(`/escuela/${id}/`, Astro.site).href;
 const schema = {
   '@context': 'https://schema.org',
@@ -41,9 +44,19 @@ const schema = {
   </Cancha>
 
   <main class="envoltura">
+    {municipios.length > 1 && (
+      <div class="filtro" hidden>
+        <label for="municipio">{estado === 'Ciudad de México' ? 'Alcaldía' : 'Municipio'}</label>
+        <select id="municipio" autocomplete="off">
+          <option value="">{estado === 'Ciudad de México' ? 'Todas' : 'Todos'} ({n})</option>
+          {municipios.map(([m, c]) => <option value={slug(m)}>{m} ({c})</option>)}
+        </select>
+        <p role="status"></p>
+      </div>
+    )}
     <ol class="lista">
       {escuelas.map(({ id, data: e }) => (
-        <li>
+        <li data-municipio={slug(e.municipio)}>
           <a href={`/escuela/${id}/`}>
             <img class="mini" src={`/img/${escenaDe(id).src}-sm.webp`} alt="" width="640" height="427" loading="lazy" />
             <span class="cuota">
@@ -69,6 +82,30 @@ const schema = {
   </main>
 </Layout>
 
+<script>
+  // The choice lives in the URL hash, so a filtered list can be shared and survives going back from a school.
+  const filtro = document.querySelector<HTMLElement>('.filtro');
+  if (filtro) {
+    const select = filtro.querySelector('select')!;
+    const estado = filtro.querySelector('[role=status]')!;
+    const filas = [...document.querySelectorAll<HTMLElement>('.lista li')];
+    const aplicar = () => {
+      select.value = location.hash.slice(1);
+      if (select.selectedIndex < 0) select.value = '';
+      for (const f of filas) f.hidden = !!select.value && f.dataset.municipio !== select.value;
+      const visibles = filas.filter((f) => !f.hidden).length;
+      estado.textContent = select.value ? `Mostrando ${visibles} de ${filas.length} escuelas` : '';
+    };
+    select.addEventListener('change', () => {
+      history.replaceState(null, '', select.value ? `#${select.value}` : location.pathname + location.search);
+      aplicar();
+    });
+    addEventListener('hashchange', aplicar);
+    aplicar();
+    filtro.hidden = false;
+  }
+</script>
+
 <style>
   .cabeza { padding: 1.5rem 0 2.5rem; display: grid; gap: 2rem; align-items: end; }
   @media (min-width: 860px) { .cabeza { grid-template-columns: 1fr 380px; } }
@@ -77,6 +114,13 @@ const schema = {
   figcaption { position: absolute; right: .6rem; bottom: .6rem; background: rgba(8,67,42,.85); color: #fff; font-size: .75rem; padding: .2rem .5rem; border-radius: 6px; }
   h1 { font-size: clamp(2.4rem, 7vw, 4.4rem); margin: .4rem 0 .6rem; max-width: 16ch; }
   .cabeza p:last-child { margin: 0; color: #e2efe6; font-size: 1.1rem; }
+
+  .filtro { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 2rem; }
+  .filtro[hidden] { display: none; }
+  .filtro label { font: 600 1rem var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--tinta-2); }
+  .filtro select { font: inherit; color: var(--tinta); background: #fff; border: 2px solid var(--cancha); border-radius: 10px; padding: .6rem .8rem; min-height: 44px; max-width: 100%; }
+  .filtro select:focus-visible { outline: 3px solid var(--silbato); outline-offset: 2px; }
+  .filtro p { margin: 0; color: var(--tinta-2); }
 
   .lista { list-style: none; padding: 0; margin: 2rem 0; }
   .lista a {
